@@ -1,0 +1,3 @@
+recursive-include vidforge/templates *
+recursive-include vidforge/static *
+recursive-include vidforge/examples *
