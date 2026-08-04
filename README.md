@@ -35,6 +35,15 @@ pip install vidforge
 
 ---
 
+## 🔑 Getting a Pexels API Key
+
+VidForge uses Pexels to fetch high-quality background videos. You will need a free API key to use it:
+1. Go to [Pexels API](https://www.pexels.com/api/) and sign up for a free account.
+2. Once logged in, navigate to **Your API Key** in the API section.
+3. Generate a new API key and copy it. You will use this key as `PEXELS_API_KEY` in your environment variables or directly in your code.
+
+---
+
 ## ⚡ Quickstart
 
 Creating a fully automated video takes just 3 lines of Python code:
