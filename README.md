@@ -1,6 +1,6 @@
 # 🚀 VidForge Pro
 
-VidForge Pro is an AI-powered framework that turns simple JSON scripts into fully-edited viral short-form videos. It automatically handles fetching high-quality background media (via Pexels), generating lifelike AI voiceovers (via edge-tts), syncing subtitles dynamically, and applying aesthetic text styles—all in a single click or command.
+VidForge Pro is an AI-powered framework that turns simple JSON scripts into fully-edited viral short-form videos. It automatically handles fetching high-quality background media (via Pexels), generating lifelike AI voiceovers (via edge-tts), syncing subtitles dynamically, and applying aesthetic text styles—all in a single click or terminal command.
 
 Whether you are a developer looking to automate content pipelines or a creator who wants a sleek visual editor to craft YouTube Shorts, TikToks, and Reels, VidForge has you covered.
 
@@ -34,19 +34,14 @@ brew install ffmpeg imagemagick
 Download and install [FFmpeg](https://ffmpeg.org/download.html) and [ImageMagick](https://imagemagick.org/script/download.php). Make sure both are added to your system's `PATH`.
 
 ### 2. Python Setup
-Requires Python 3.9+. It is highly recommended to use a virtual environment.
+Requires Python 3.9+. 
 
+Install VidForge directly via pip:
 ```bash
-# Clone or navigate to the directory
-cd vidforge
-
-# Create and activate a virtual environment
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# Install the package and all dependencies
-pip install -e .
+pip install vidforge
 ```
+
+*(Note: It is highly recommended to install this inside a virtual environment).*
 
 ### 3. Pexels API Key
 You will need a free Pexels API key to fetch background videos and images.
@@ -59,14 +54,16 @@ You will need a free Pexels API key to fetch background videos and images.
 
 VidForge comes with a beautiful, responsive, and intuitive web application that makes generating videos incredibly easy.
 
-1. Start the web server:
+1. Once installed via pip, simply run this command in your terminal:
    ```bash
-   python app.py
+   vidforge-web
    ```
 2. Open your browser and navigate to: `http://localhost:8080`
 3. **Configure**: Enter your Pexels API Key (it will automatically save to your browser for next time!). Choose your voice, text color, media type (videos vs. images), and advanced voice pitch/rate settings.
 4. **Create**: Use the Visual "Scene Editor" to add scenes, write your narration, and set background keywords.
 5. **Generate**: Click "Generate Viral Video". The server will render it in the background and present you with a playable `.mp4` and a download button!
+
+*Note: All output videos and scripts from the Web UI will be safely saved in a `vidforge_output/` folder inside the directory where you ran the `vidforge-web` command.*
 
 ---
 
@@ -76,7 +73,7 @@ You can run VidForge entirely from the terminal for headless automation.
 
 ### CLI Usage
 ```bash
-vidforge --script examples/script.json --pexels YOUR_API_KEY --output final_short.mp4
+vidforge --script script.json --pexels YOUR_API_KEY --output final_short.mp4
 ```
 
 ### CLI Arguments
@@ -88,6 +85,7 @@ vidforge --script examples/script.json --pexels YOUR_API_KEY --output final_shor
 | `--voice` | The `edge-tts` voice ID to use (e.g. `en-US-ChristopherNeural`) | `en-US-ChristopherNeural` |
 | `--font-color`| The hex code for the subtitle text color | `yellow` |
 | `--fps` | The frames per second for the output video | `30` |
+| `--media-type`| `video`, `image`, or `any` | `video` |
 
 ---
 
@@ -114,12 +112,6 @@ VidForge reads your video structure from a simple JSON array of "scenes".
 - **`text`**: The actual narration the AI Voice will read aloud, which will also be automatically timed and converted into on-screen subtitles.
 
 ---
-
-## 🛠️ Project Structure
-- `vidforge/`: The core framework containing the `MediaScraper`, `VTTSyncEngine`, and `RenderingEngine`.
-- `app.py`: The Flask web server.
-- `templates/` & `static/`: HTML, CSS, and JS for the Web UI.
-- `vidforge/cli.py`: The Command Line Interface entry point.
 
 ## 📝 License
 MIT License. Feel free to use and modify.
