@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="vidforge",
-    version="0.2.0",
+    version="0.3.0",
     author="Sundar Adhikari",
     author_email="sundaradh.dev@gmail.com",
     description="A powerful Python framework for fully automated AI video generation.",
