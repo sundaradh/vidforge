@@ -1,133 +1,101 @@
-# VidForge 🚀 (Python Video Automation Framework)
+# 🚀 VidForge Pro
 
-![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Donate-yellow.svg)](https://buymeacoffee.com/sundaradh)
+VidForge Pro is an AI-powered framework that turns simple JSON scripts into fully-edited viral short-form videos. It automatically handles fetching high-quality background media (via Pexels), generating lifelike AI voiceovers (via edge-tts), syncing subtitles dynamically, and applying aesthetic text styles—all in a single click or command.
 
-**VidForge** is an open-source Python framework engineered to convert simple JSON scripts into fully-edited, highly-engaging short-form videos (TikTok, Instagram Reels, YouTube Shorts) with absolutely zero manual video editing required.
-
-Built for backend developers, indie hackers, and automation engineers.
-
-### 🎥 See it in Action
-![VidForge Demo Output](examples/vidforge_demo.gif)
-
-## 🌟 Core Architecture
-
-VidForge is separated into three hyper-optimized modules:
-1. **`MediaScraper`**: Asynchronously hits the Pexels REST API to pull 4K cinematic background videos based on NLP keywords, and interfaces with the Edge-TTS engine for premium voiceovers.
-2. **`VTTSyncEngine`**: Mathematically parses `.vtt` timestamp files to map exact millisecond audio triggers to visual text components.
-3. **`RenderingEngine`**: Utilizes `moviepy` to automatically composite TikTok-optimized (1080x1920) clips, apply cinematic color grading, and render "Alex Hormozi style" Word-Pop text animations dynamically.
+Whether you are a developer looking to automate content pipelines or a creator who wants a sleek visual editor to craft YouTube Shorts, TikToks, and Reels, VidForge has you covered.
 
 ---
 
-## 💻 Installation
+## ✨ Features
+
+- **Automated Media Scraping**: Fetches hyper-relevant 4K/HD videos or images from Pexels based on the scene context.
+- **AI Voiceovers (TTS)**: Built-in integration with `edge-tts` featuring dozens of realistic voices across multiple languages (English, Hindi, Spanish, French, German, Japanese, etc.).
+- **Voice Tuning**: Customize TTS speed (rate) and voice tone (pitch) for highly engaging narrations.
+- **Dynamic Subtitling**: Automatically generates word-by-word synced subtitles using Vosk speech recognition.
+- **Visual Scene Editor**: A sleek, aesthetic Web UI built with Glassmorphism for easily adding scenes, tuning visuals, and previewing scripts without touching code.
+- **Two-Way JSON Sync**: Edit visually using cards or directly manipulate the raw JSON script.
+- **Format Agnostic Output**: Generates vertical `.mp4` files perfectly formatted for Shorts/Reels.
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1. System Requirements
+VidForge relies on `MoviePy`, which requires external system dependencies:
+- **FFmpeg**: Required for all video/audio processing.
+- **ImageMagick**: Required for generating subtitle text overlays.
+
+**On macOS (Homebrew):**
+```bash
+brew install ffmpeg imagemagick
+```
+
+**On Windows:**
+Download and install [FFmpeg](https://ffmpeg.org/download.html) and [ImageMagick](https://imagemagick.org/script/download.php). Make sure both are added to your system's `PATH`.
+
+### 2. Python Setup
+Requires Python 3.9+. It is highly recommended to use a virtual environment.
 
 ```bash
-pip install vidforge
+# Clone or navigate to the directory
+cd vidforge
+
+# Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Install the package and all dependencies
+pip install -e .
 ```
 
-**System requirements:**
-- **ImageMagick** — auto-detected on macOS, Linux, and Windows:
-  - macOS: `brew install imagemagick`
-  - Ubuntu: `sudo apt install imagemagick`
-  - Windows: [download installer](https://imagemagick.org/script/download.php)
-- **edge-tts** — installed automatically as a dependency
+### 3. Pexels API Key
+You will need a free Pexels API key to fetch background videos and images.
+1. Go to [Pexels API](https://www.pexels.com/api/)
+2. Create a free account and generate an API key.
 
 ---
 
-## 🔑 Getting a Pexels API Key
+## 🎨 Method 1: The Web UI (Recommended for Creators)
 
-VidForge uses Pexels to fetch high-quality background videos. You will need a free API key to use it:
-1. Go to [Pexels API](https://www.pexels.com/api/) and sign up for a free account.
-2. Once logged in, navigate to **Your API Key** in the API section.
-3. Generate a new API key and copy it. You will use this key as `PEXELS_API_KEY` in your environment variables or directly in your code.
+VidForge comes with a beautiful, responsive, and intuitive web application that makes generating videos incredibly easy.
+
+1. Start the web server:
+   ```bash
+   python app.py
+   ```
+2. Open your browser and navigate to: `http://localhost:8080`
+3. **Configure**: Enter your Pexels API Key (it will automatically save to your browser for next time!). Choose your voice, text color, media type (videos vs. images), and advanced voice pitch/rate settings.
+4. **Create**: Use the Visual "Scene Editor" to add scenes, write your narration, and set background keywords.
+5. **Generate**: Click "Generate Viral Video". The server will render it in the background and present you with a playable `.mp4` and a download button!
 
 ---
 
-## ⚡ Quickstart
+## 💻 Method 2: The CLI (Recommended for Automation)
 
-Creating a fully automated video takes just 3 lines of Python code:
+You can run VidForge entirely from the terminal for headless automation. 
 
-```python
-from vidforge import VideoFactory
-
-# 1. Initialize the framework (reads PEXELS_API_KEY from env, or pass explicitly)
-factory = VideoFactory(pexels_api_key="YOUR_PEXELS_API_KEY")
-
-# 2. Build the Video!
-factory.create_video(
-    script_json_path="script.json",
-    output_filename="viral_video.mp4"
-)
-```
-
-Or run the included example:
-
+### CLI Usage
 ```bash
-export PEXELS_API_KEY="your_key_here"
-python3 examples/generate.py
+vidforge --script examples/script.json --pexels YOUR_API_KEY --output final_short.mp4
 ```
+
+### CLI Arguments
+| Argument | Description | Default |
+|----------|-------------|---------|
+| `--script` | Path to the JSON script file (Required) | None |
+| `--pexels` | Your Pexels API Key (Required) | None |
+| `--output` | The name of the final rendered video file | `output.mp4` |
+| `--voice` | The `edge-tts` voice ID to use (e.g. `en-US-ChristopherNeural`) | `en-US-ChristopherNeural` |
+| `--font-color`| The hex code for the subtitle text color | `yellow` |
+| `--fps` | The frames per second for the output video | `30` |
 
 ---
 
-## ⚙️ Advanced Configuration
+## 📄 Script File Format (JSON)
 
-Every aspect of the pipeline is customizable via `VidForgeConfig`:
+VidForge reads your video structure from a simple JSON array of "scenes". 
 
-```python
-from vidforge import VideoFactory, VidForgeConfig
-
-config = VidForgeConfig(
-    pexels_api_key="YOUR_KEY",
-    tts_voice="en-US-ChristopherNeural",  # any edge-tts voice
-    tts_rate="+15%",                       # speech speed
-    font_size=80,                          # caption size
-    font_color="yellow",                   # caption color
-    text_position_y=1400,                  # caption vertical position
-    bg_color_filter=0.5,                   # background darkening (0.0-1.0)
-    fps=30,
-    cleanup_temp=True,                     # auto-delete temp files
-)
-
-factory = VideoFactory(config=config)
-factory.create_video("script.json", "output.mp4")
-```
-
-Config can also be driven entirely by environment variables:
-
-```bash
-export PEXELS_API_KEY="..."
-export VIDFORGE_TTS_VOICE="en-US-JennyNeural"
-export VIDFORGE_FONT_PATH="/path/to/font.ttf"
-```
-
----
-
-## 🛡️ Error Handling
-
-All pipeline failures raise structured exceptions you can catch:
-
-```python
-from vidforge import (
-    VideoFactory, VidForgeError, ScriptValidationError,
-    MediaFetchError, VoiceoverError, SyncError, RenderError,
-)
-
-try:
-    factory.create_video("script.json", "out.mp4")
-except ScriptValidationError as e:
-    print(f"Bad script: {e}")
-except MediaFetchError as e:
-    print(f"Pexels failed: {e}")
-except VidForgeError as e:
-    print(f"Pipeline error: {e}")
-```
-
-Network requests include automatic retries with exponential backoff, and all temporary files are cleaned up even on failure.
-
-### The `script.json` Format
-The engine expects a highly structured JSON array where you map your spoken text to specific background aesthetic keywords:
-
+**Example (`script.json`):**
 ```json
 {
   "scenes": [
@@ -142,21 +110,16 @@ The engine expects a highly structured JSON array where you map your spoken text
   ]
 }
 ```
+- **`keyword`**: Used to search Pexels for a highly relevant 4K/HD background video or image.
+- **`text`**: The actual narration the AI Voice will read aloud, which will also be automatically timed and converted into on-screen subtitles.
 
 ---
 
-## 🧠 Why I Built This
-This package was built to completely eliminate the bottleneck of manual video editing using Adobe Premiere or CapCut. By treating video generation as a standard API-driven software engineering problem, VidForge allows you to scale content creation infinitely using standard Python loops. 
+## 🛠️ Project Structure
+- `vidforge/`: The core framework containing the `MediaScraper`, `VTTSyncEngine`, and `RenderingEngine`.
+- `app.py`: The Flask web server.
+- `templates/` & `static/`: HTML, CSS, and JS for the Web UI.
+- `vidforge/cli.py`: The Command Line Interface entry point.
 
-## 🤝 Contributing
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
-
-## ☕ Support the Project
-If this framework saved you hours of manual video editing, consider buying me a coffee to support future open-source development!
-
-<a href="https://www.buymeacoffee.com/sundaradh" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
-
----
-
-## 📄 License
-[MIT](https://choosealicense.com/licenses/mit/)
+## 📝 License
+MIT License. Feel free to use and modify.

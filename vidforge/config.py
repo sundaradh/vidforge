@@ -112,8 +112,10 @@ class VidForgeConfig:
     # Voice Settings
     tts_voice: str = "en-US-ChristopherNeural"
     tts_rate: str = "+15%"
+    tts_pitch: str = "+0Hz"
 
     # Pexels Settings
+    media_type: str = "video"  # "video" or "image"
     pexels_per_page: int = 15
     pexels_fallback_query: str = "abstract dark"
     pexels_timeout: int = 30

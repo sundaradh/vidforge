@@ -22,6 +22,7 @@ class MediaScraper:
     """Fetches background videos from Pexels and generates TTS voiceovers."""
 
     PEXELS_SEARCH_URL = "https://api.pexels.com/videos/search"
+    PEXELS_IMAGE_SEARCH_URL = "https://api.pexels.com/v1/search"
 
     def __init__(self, config: VidForgeConfig):
         self.config = config
@@ -70,21 +71,34 @@ class MediaScraper:
             f"Failed to reach Pexels after {self.config.pexels_max_retries} attempts."
         ) from last_error
 
-    def _search_videos(self, query: str, per_page: int) -> List[Dict[str, Any]]:
-        """Search Pexels for portrait videos matching a query."""
-        params = {
-            "query": query,
-            "orientation": "portrait",
-            "size": "large",
-            "per_page": per_page,
-        }
-        response = self._request_with_retry(self.PEXELS_SEARCH_URL, params)
-        return response.json().get("videos", [])
+    def _search_media(self, query: str, per_page: int) -> List[Dict[str, Any]]:
+        """Search Pexels for media matching a query."""
+        if self.config.media_type == "image":
+            params = {
+                "query": query,
+                "orientation": "portrait",
+                "per_page": per_page,
+            }
+            response = self._request_with_retry(self.PEXELS_IMAGE_SEARCH_URL, params)
+            return response.json().get("photos", [])
+        else:
+            params = {
+                "query": query,
+                "orientation": "portrait",
+                "size": "large",
+                "per_page": per_page,
+            }
+            response = self._request_with_retry(self.PEXELS_SEARCH_URL, params)
+            return response.json().get("videos", [])
 
     @staticmethod
-    def _pick_best_file(video: Dict[str, Any]) -> Optional[str]:
-        """Pick the highest-quality HD video file URL from a Pexels video object."""
-        files = video.get("video_files", [])
+    def _pick_best_file(media: Dict[str, Any], is_image: bool) -> Optional[str]:
+        """Pick the highest-quality file URL from a Pexels video or photo object."""
+        if is_image:
+            src = media.get("src", {})
+            return src.get("large2x") or src.get("large") or src.get("original")
+
+        files = media.get("video_files", [])
         if not files:
             return None
 
@@ -108,16 +122,16 @@ class MediaScraper:
         Raises:
             MediaFetchError: If no video could be fetched at all.
         """
-        logger.info("Sourcing HD video for '%s'...", query)
+        logger.info("Sourcing media for '%s'...", query)
 
-        videos = self._search_videos(query, self.config.pexels_per_page)
+        videos = self._search_media(query, self.config.pexels_per_page)
 
         if not videos:
             logger.warning(
                 "Pexels found nothing for '%s'. Using fallback query '%s'.",
                 query, self.config.pexels_fallback_query,
             )
-            videos = self._search_videos(self.config.pexels_fallback_query, 5)
+            videos = self._search_media(self.config.pexels_fallback_query, 5)
 
         if not videos:
             raise MediaFetchError(
@@ -130,7 +144,7 @@ class MediaScraper:
         last_error: Optional[Exception] = None
 
         for video in videos[:5]:
-            video_url = self._pick_best_file(video)
+            video_url = self._pick_best_file(video, is_image=(self.config.media_type == "image"))
             if not video_url:
                 continue
             try:
@@ -203,6 +217,7 @@ class MediaScraper:
             "-f", script_path,
             "--voice", self.config.tts_voice,
             "--rate", self.config.tts_rate,
+            "--pitch", self.config.tts_pitch,
             "--write-media", audio_path,
             "--write-subtitles", vtt_path,
         ]

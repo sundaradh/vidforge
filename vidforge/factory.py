@@ -142,10 +142,11 @@ class VideoFactory:
                 full_script, audio_file, vtt_file, script_file
             )
 
-            # 4. Fetch background videos
+            # 4. Fetch background media
             bg_videos = []
             for i, scene in enumerate(scenes):
-                v_path = os.path.join(temp_dir, f"bg_{i}.mp4")
+                ext = "jpg" if self.config.media_type == "image" else "mp4"
+                v_path = os.path.join(temp_dir, f"bg_{i}.{ext}")
                 self.scraper.fetch_video(scene["keyword"], v_path)
                 bg_videos.append(v_path)
 

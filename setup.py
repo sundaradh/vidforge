@@ -18,6 +18,7 @@ setup(
         "python-dotenv>=0.20.0",
         "edge-tts>=6.1.0",
         "Pillow>=9.0.0",
+        "Flask>=2.0.0",
     ],
     classifiers=[
         "Programming Language :: Python :: 3",

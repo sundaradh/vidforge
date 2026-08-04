@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidForge - AI Video Automation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons for aesthetic icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <main class="container">
+        <header class="glass-header">
+            <div class="logo">
+                <i class="ph-fill ph-film-strip"></i>
+                <h1>VidForge <span>Studio</span></h1>
+            </div>
+            <p class="subtitle">Turn simple text into fully-edited viral short-form videos.</p>
+        </header>
+
+        <section class="app-grid">
+            <!-- Configuration Panel -->
+            <div class="glass-panel config-panel">
+                <div class="panel-header">
+                    <h2><i class="ph ph-sliders"></i> Configuration</h2>
+                </div>
+                <form id="config-form" onsubmit="event.preventDefault();">
+                    <div class="input-group">
+                        <label for="pexels-key">Pexels API Key <span class="required">*</span></label>
+                        <input type="password" id="pexels-key" placeholder="Enter your Pexels API Key..." required>
+                        <small>Get one for free at <a href="https://www.pexels.com/api/" target="_blank">pexels.com</a></small>
+                    </div>
+
+                    <div class="advanced-settings-toggle" id="toggle-advanced">
+                        Advanced Settings <i class="ph ph-caret-down"></i>
+                    </div>
+
+                    <div class="advanced-settings" id="advanced-settings">
+                        <div class="input-group row">
+                            <div class="col custom-dropdown-container">
+                                <label>Voice</label>
+                                <div class="custom-dropdown" id="voice-dropdown">
+                                    <div class="dropdown-selected">
+                                        <input type="text" id="voice-search" placeholder="Search voices..." autocomplete="off">
+                                        <i class="ph ph-caret-down"></i>
+                                    </div>
+                                    <ul class="dropdown-list" id="voice-list">
+                                        <!-- Populated via JS -->
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="tts-voice" value="en-US-ChristopherNeural">
+                            </div>
+                            <div class="col">
+                                <label for="media-type">Background Media</label>
+                                <select id="media-type">
+                                    <option value="video">Cinematic Videos</option>
+                                    <option value="image">High-Res Photos</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group row">
+                            <div class="col">
+                                <label for="tts-rate">Voice Speed</label>
+                                <select id="tts-rate">
+                                    <option value="-20%">Slow (-20%)</option>
+                                    <option value="+0%">Normal (0%)</option>
+                                    <option value="+15%" selected>Fast (+15%)</option>
+                                    <option value="+30%">Very Fast (+30%)</option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label for="tts-pitch">Voice Pitch</label>
+                                <select id="tts-pitch">
+                                    <option value="-15Hz">Deep (-15Hz)</option>
+                                    <option value="+0Hz" selected>Normal (0Hz)</option>
+                                    <option value="+15Hz">High (+15Hz)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group row">
+                            <div class="col">
+                                <label for="font-color">Text Color</label>
+                                <input type="color" id="font-color" value="#ffff00">
+                            </div>
+                            <div class="col">
+                                <label for="fps">FPS</label>
+                                <input type="number" id="fps" value="30" min="24" max="60">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Script Panel -->
+            <div class="glass-panel script-panel">
+                <div class="panel-header">
+                    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <h2><i class="ph ph-film-script"></i> Scene Editor</h2>
+                            <div class="view-toggle">
+                                <button id="view-visual" class="btn-toggle active">Visual</button>
+                                <button id="view-json" class="btn-toggle">JSON</button>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button id="load-example" class="btn-secondary btn-sm" type="button" title="Load Example Template"><i class="ph ph-folder-open"></i> Template</button>
+                            <input type="file" id="script-file-upload" accept=".json" style="display: none;">
+                            <button id="upload-json" class="btn-secondary btn-sm" type="button" title="Upload JSON from PC"><i class="ph ph-upload-simple"></i> Load</button>
+                            <button id="format-json" class="btn-secondary btn-sm" type="button" style="display: none;"><i class="ph ph-magic-wand"></i> Format</button>
+                            <button id="add-scene-btn" class="btn-secondary btn-sm" type="button" style="background: rgba(99, 102, 241, 0.2); border-color: var(--accent-primary);"><i class="ph ph-plus"></i> Add Scene</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-container" id="visual-editor-container">
+                    <div id="scene-cards-list" class="scene-list"></div>
+                </div>
+
+                <div class="editor-container hidden" id="json-editor-container">
+                    <textarea id="script-editor" spellcheck="false">{
+  "scenes": [
+    {
+      "keyword": "3d glowing brain scan",
+      "text": "Never drink coffee within the first ninety minutes of waking up."
+    },
+    {
+      "keyword": "3d cinematic clock time",
+      "text": "When you wake up, your brain is filled with adenosine, the chemical that makes you tired."
+    }
+  ]
+}</textarea>
+                </div>
+            </div>
+        </section>
+
+        <section class="action-section">
+            <button id="generate-btn" class="btn-primary">
+                <span class="btn-text">Generate Viral Video</span>
+                <i class="ph ph-rocket-launch"></i>
+            </button>
+        </section>
+
+        <!-- Loading / Result Modal -->
+        <div class="modal-overlay" id="result-modal">
+            <div class="glass-panel modal-content">
+                <button class="close-modal" id="close-modal"><i class="ph ph-x"></i></button>
+                
+                <div class="processing-view" id="processing-view">
+                    <div class="spinner-container">
+                        <div class="spinner"></div>
+                        <i class="ph-fill ph-video-camera inner-icon"></i>
+                    </div>
+                    <h3 class="status-title">Forging Your Video...</h3>
+                    <p class="status-desc" id="status-text">Fetching assets and rendering frames.</p>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="success-view hidden" id="success-view">
+                    <div class="success-icon">
+                        <i class="ph-fill ph-check-circle"></i>
+                    </div>
+                    <h3>Video Ready!</h3>
+                    <p>Your viral masterpiece has been generated successfully.</p>
+                    
+                    <div class="video-preview-container">
+                        <video id="result-video" controls autoplay loop playsinline></video>
+                    </div>
+
+                    <div class="modal-actions">
+                        <a id="download-btn" class="btn-primary" href="#" download>
+                            <i class="ph ph-download-simple"></i> Download MP4
+                        </a>
+                    </div>
+                </div>
+
+                <div class="error-view hidden" id="error-view">
+                    <div class="error-icon">
+                        <i class="ph-fill ph-warning-circle"></i>
+                    </div>
+                    <h3>Generation Failed</h3>
+                    <p class="error-message" id="error-message">Something went wrong.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

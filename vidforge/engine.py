@@ -13,6 +13,7 @@ from moviepy.editor import (
     TextClip,
     CompositeVideoClip,
     concatenate_videoclips,
+    ImageClip,
 )
 import moviepy.video.fx.all as vfx
 from moviepy.config import change_settings
@@ -133,14 +134,19 @@ class RenderingEngine:
                 if not os.path.exists(v_file):
                     raise RenderError(f"Background video missing: {v_file}")
 
-                clip = VideoFileClip(v_file)
-                clips_to_close.append(clip)
-
-                clip = self.resize_and_crop(clip)
-                if clip.duration < scene_duration:
-                    clip = clip.fx(vfx.loop, duration=scene_duration)
+                if v_file.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
+                    clip = ImageClip(v_file).set_duration(scene_duration)
+                    clips_to_close.append(clip)
+                    clip = self.resize_and_crop(clip)
                 else:
-                    clip = clip.subclip(0, scene_duration)
+                    clip = VideoFileClip(v_file)
+                    clips_to_close.append(clip)
+
+                    clip = self.resize_and_crop(clip)
+                    if clip.duration < scene_duration:
+                        clip = clip.fx(vfx.loop, duration=scene_duration)
+                    else:
+                        clip = clip.subclip(0, scene_duration)
 
                 clip = clip.fx(vfx.colorx, self.config.bg_color_filter)
                 processed_bgs.append(clip.without_audio())
