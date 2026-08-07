@@ -42,12 +42,13 @@ class VTTSyncEngine:
 
         return hours * 3600 + minutes * 60 + seconds + millis / 1000.0
 
-    def parse_vtt(self, vtt_filepath: str) -> List[Dict]:
+    def parse_vtt(self, vtt_filepath: str, words_per_group: int = 4) -> List[Dict]:
         """
         Parse a WebVTT file into a list of timed text chunks.
 
         Args:
             vtt_filepath: Path to the .vtt file.
+            words_per_group: Number of words to show per subtitle chunk.
 
         Returns:
             List of dicts with 'start', 'end' (seconds, float) and 'text' keys,
@@ -105,14 +106,14 @@ class VTTSyncEngine:
                 )
                 continue
 
-            # Group exactly 5 words at a time
+            # Group words based on configured words_per_group
             raw_words = text.split()
             if not raw_words:
                 continue
                 
             grouped_words = []
-            for i in range(0, len(raw_words), 5):
-                grouped_words.append(" ".join(raw_words[i:i+5]))
+            for i in range(0, len(raw_words), words_per_group):
+                grouped_words.append(" ".join(raw_words[i:i+words_per_group]))
             
             word_duration = (end - start) / len(grouped_words)
             for i, group in enumerate(grouped_words):

@@ -104,14 +104,17 @@ class VidForgeConfig:
     # Text Styling
     font_path: Optional[str] = field(default_factory=_find_font)
     font_size: int = 80
-    font_color: str = "white"
+    font_color: str = "yellow"
+    stroke_color: str = "black"
+    stroke_width: int = 3
     text_box_opacity: float = 0.6
     text_position_y: int = 1600
     text_max_width: int = 950
+    words_per_subtitle: int = 4
 
     # Voice Settings
     tts_voice: str = "en-US-ChristopherNeural"
-    tts_rate: str = "+15%"
+    tts_rate: str = "+10%"
     tts_pitch: str = "+0Hz"
 
     # Background Music

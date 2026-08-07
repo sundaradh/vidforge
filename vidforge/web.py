@@ -115,6 +115,11 @@ def generate():
     if data.get('tts_pitch'): config_opts['tts_pitch'] = data.get('tts_pitch')
     if data.get('bg_music_path'): config_opts['bg_music_path'] = data.get('bg_music_path')
     if data.get('bg_music_volume'): config_opts['bg_music_volume'] = float(data.get('bg_music_volume'))
+    if data.get('font_size'): config_opts['font_size'] = int(data.get('font_size'))
+    if data.get('stroke_width'): config_opts['stroke_width'] = int(data.get('stroke_width'))
+    if data.get('words_per_subtitle'): config_opts['words_per_subtitle'] = int(data.get('words_per_subtitle'))
+    if data.get('text_box_opacity'): config_opts['text_box_opacity'] = float(data.get('text_box_opacity'))
+    if data.get('bg_color_filter'): config_opts['bg_color_filter'] = float(data.get('bg_color_filter'))
     
     job_id = str(uuid.uuid4())
     jobs[job_id] = {"status": "processing"}
@@ -172,6 +177,11 @@ def generate_bulk():
     if data.get('tts_pitch'): config_opts['tts_pitch'] = data.get('tts_pitch')
     if data.get('bg_music_path'): config_opts['bg_music_path'] = data.get('bg_music_path')
     if data.get('bg_music_volume'): config_opts['bg_music_volume'] = float(data.get('bg_music_volume'))
+    if data.get('font_size'): config_opts['font_size'] = int(data.get('font_size'))
+    if data.get('stroke_width'): config_opts['stroke_width'] = int(data.get('stroke_width'))
+    if data.get('words_per_subtitle'): config_opts['words_per_subtitle'] = int(data.get('words_per_subtitle'))
+    if data.get('text_box_opacity'): config_opts['text_box_opacity'] = float(data.get('text_box_opacity'))
+    if data.get('bg_color_filter'): config_opts['bg_color_filter'] = float(data.get('bg_color_filter'))
     
     job_id = str(uuid.uuid4())
     jobs[job_id] = {"status": "queued"}

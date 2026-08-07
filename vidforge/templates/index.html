@@ -44,76 +44,149 @@
                     </div>
 
                     <div class="advanced-settings" id="advanced-settings">
-                        <div class="input-group row">
-                            <div class="col custom-dropdown-container">
-                                <label>Voice</label>
-                                <div class="custom-dropdown" id="voice-dropdown">
-                                    <div class="dropdown-selected">
-                                        <input type="text" id="voice-search" placeholder="Search voices..." autocomplete="off">
-                                        <i class="ph ph-caret-down"></i>
+                        <!-- Voice Section -->
+                        <div class="settings-group">
+                            <h3 class="settings-group-title"><i class="ph ph-microphone"></i> Voice & Audio</h3>
+                            <div class="settings-grid">
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <label>AI Voice</label>
+                                    <div class="custom-dropdown" id="voice-dropdown">
+                                        <div class="dropdown-selected">
+                                            <input type="text" id="voice-search" placeholder="Search voices..." autocomplete="off">
+                                            <i class="ph ph-caret-down"></i>
+                                        </div>
+                                        <ul class="dropdown-list" id="voice-list"></ul>
                                     </div>
-                                    <ul class="dropdown-list" id="voice-list">
-                                        <!-- Populated via JS -->
-                                    </ul>
+                                    <input type="hidden" id="tts-voice" value="en-US-ChristopherNeural">
                                 </div>
-                                <input type="hidden" id="tts-voice" value="en-US-ChristopherNeural">
-                            </div>
-                            <div class="col">
-                                <label for="media-type">Background Media</label>
-                                <select id="media-type">
-                                    <option value="video">Cinematic Videos</option>
-                                    <option value="image">High-Res Photos</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="input-group row">
-                            <div class="form-group">
-                                <label><i class="ph ph-speedometer"></i> Voice Speed</label>
-                                <select id="tts-rate">
-                                    <option value="+0%">Normal (0%)</option>
-                                    <option value="+10%">Fast (+10%)</option>
-                                    <option value="+15%" selected>Very Fast (+15%)</option>
-                                    <option value="+20%">Hormozi Speed (+20%)</option>
-                                </select>
+                                <div class="form-group">
+                                    <label><i class="ph ph-speedometer"></i> Voice Speed</label>
+                                    <select id="tts-rate">
+                                        <option value="-10%">Slow (-10%)</option>
+                                        <option value="+0%">Normal</option>
+                                        <option value="+10%" selected>Fast (+10%)</option>
+                                        <option value="+15%">Very Fast (+15%)</option>
+                                        <option value="+20%">Hormozi (+20%)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="ph ph-wave-sine"></i> Voice Pitch</label>
+                                    <select id="tts-pitch">
+                                        <option value="-15Hz">Deep (-15Hz)</option>
+                                        <option value="+0Hz" selected>Normal</option>
+                                        <option value="+10Hz">Bright (+10Hz)</option>
+                                        <option value="+15Hz">High (+15Hz)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="config-grid" style="margin-top: 1rem;">
-                            <div class="form-group" style="grid-column: span 2;">
-                                <label><i class="ph ph-music-note"></i> Background Music (Optional)</label>
-                                <div class="file-upload-row">
-                                    <input type="file" id="bg-music-file" accept=".mp3,.wav,.ogg,.m4a,.aac">
-                                    <span class="file-name" id="bg-music-name">No file selected</span>
+                        <!-- Background Section -->
+                        <div class="settings-group">
+                            <h3 class="settings-group-title"><i class="ph ph-image"></i> Background</h3>
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label>Media Source</label>
+                                    <select id="media-type">
+                                        <option value="video" selected>Cinematic Videos</option>
+                                        <option value="image">High-Res Photos</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="ph ph-moon"></i> Darkness</label>
+                                    <select id="bg-darkness">
+                                        <option value="0.7">Light (0.7)</option>
+                                        <option value="0.55" selected>Cinematic (0.55)</option>
+                                        <option value="0.4">Dark (0.4)</option>
+                                        <option value="0.3">Very Dark (0.3)</option>
+                                    </select>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label><i class="ph ph-speaker-high"></i> BGM Volume</label>
-                                <select id="bg-volume">
-                                    <option value="0.05">Very Low (5%)</option>
-                                    <option value="0.1" selected>Low (10%)</option>
-                                    <option value="0.2">Medium (20%)</option>
-                                    <option value="0.5">High (50%)</option>
-                                </select>
+                        </div>
+
+                        <!-- Text & Subtitles Section -->
+                        <div class="settings-group">
+                            <h3 class="settings-group-title"><i class="ph ph-text-aa"></i> Subtitles</h3>
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label><i class="ph ph-palette"></i> Text Color</label>
+                                    <input type="color" id="font-color" value="#ffff00">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="ph ph-text-t"></i> Font Size</label>
+                                    <select id="font-size">
+                                        <option value="60">Small (60px)</option>
+                                        <option value="70">Medium (70px)</option>
+                                        <option value="80" selected>Large (80px)</option>
+                                        <option value="90">X-Large (90px)</option>
+                                        <option value="100">Huge (100px)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="ph ph-circle-half"></i> Stroke Width</label>
+                                    <select id="stroke-width">
+                                        <option value="0">None</option>
+                                        <option value="2">Thin (2px)</option>
+                                        <option value="3" selected>Medium (3px)</option>
+                                        <option value="4">Thick (4px)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="ph ph-list-numbers"></i> Words/Subtitle</label>
+                                    <select id="words-per-sub">
+                                        <option value="2">2 Words</option>
+                                        <option value="3">3 Words</option>
+                                        <option value="4" selected>4 Words</option>
+                                        <option value="5">5 Words</option>
+                                        <option value="6">6 Words</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="ph ph-square-half-bottom"></i> Box Opacity</label>
+                                    <select id="text-box-opacity">
+                                        <option value="0">None (0%)</option>
+                                        <option value="0.3">Light (30%)</option>
+                                        <option value="0.6" selected>Medium (60%)</option>
+                                        <option value="0.8">Strong (80%)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
-                        <div class="input-group row">
-                            <div class="col">
-                                <label for="tts-pitch">Voice Pitch</label>
-                                <select id="tts-pitch">
-                                    <option value="-15Hz">Deep (-15Hz)</option>
-                                    <option value="+0Hz" selected>Normal (0Hz)</option>
-                                    <option value="+15Hz">High (+15Hz)</option>
-                                </select>
+
+                        <!-- Music Section -->
+                        <div class="settings-group">
+                            <h3 class="settings-group-title"><i class="ph ph-music-note"></i> Background Music</h3>
+                            <div class="settings-grid">
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <div class="file-upload-row">
+                                        <input type="file" id="bg-music-file" accept=".mp3,.wav,.ogg,.m4a,.aac">
+                                        <span class="file-name" id="bg-music-name">No file selected</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="ph ph-speaker-high"></i> BGM Volume</label>
+                                    <select id="bg-volume">
+                                        <option value="0.05">Very Low (5%)</option>
+                                        <option value="0.1" selected>Low (10%)</option>
+                                        <option value="0.15">Medium (15%)</option>
+                                        <option value="0.25">High (25%)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
-                        <div class="input-group row">
-                            <div class="col">
-                                <label for="font-color">Text Color</label>
-                                <input type="color" id="font-color" value="#ffff00">
-                            </div>
-                            <div class="col">
-                                <label for="fps">FPS</label>
-                                <input type="number" id="fps" value="30" min="24" max="60">
+
+                        <!-- Export Section -->
+                        <div class="settings-group">
+                            <h3 class="settings-group-title"><i class="ph ph-export"></i> Export Quality</h3>
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label><i class="ph ph-film-strip"></i> FPS</label>
+                                    <select id="fps">
+                                        <option value="24">Cinema (24)</option>
+                                        <option value="30" selected>Standard (30)</option>
+                                        <option value="60">Smooth (60)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>

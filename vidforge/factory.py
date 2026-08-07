@@ -151,7 +151,7 @@ class VideoFactory:
                 bg_videos.append(v_path)
 
             # 5. Parse subtitle timings
-            parsed_subs = self.sync_engine.parse_vtt(vtt_file)
+            parsed_subs = self.sync_engine.parse_vtt(vtt_file, words_per_group=self.config.words_per_subtitle)
 
             # 6. Render
             self.renderer.render_final_video(

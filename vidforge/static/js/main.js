@@ -355,7 +355,12 @@ document.addEventListener('DOMContentLoaded', () => {
             tts_rate: document.getElementById('tts-rate').value,
             tts_pitch: document.getElementById('tts-pitch').value,
             bg_music_path: uploadedBgMusicPath,
-            bg_music_volume: document.getElementById('bg-volume').value
+            bg_music_volume: document.getElementById('bg-volume').value,
+            font_size: document.getElementById('font-size').value,
+            stroke_width: document.getElementById('stroke-width').value,
+            words_per_subtitle: document.getElementById('words-per-sub').value,
+            text_box_opacity: document.getElementById('text-box-opacity').value,
+            bg_color_filter: document.getElementById('bg-darkness').value
         };
 
         // Show Modal Processing
@@ -503,7 +508,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 tts_rate: document.getElementById('tts-rate').value,
                 tts_pitch: document.getElementById('tts-pitch').value,
                 bg_music_path: uploadedBgMusicPath,
-                bg_music_volume: document.getElementById('bg-volume').value
+                bg_music_volume: document.getElementById('bg-volume').value,
+                font_size: document.getElementById('font-size').value,
+                stroke_width: document.getElementById('stroke-width').value,
+                words_per_subtitle: document.getElementById('words-per-sub').value,
+                text_box_opacity: document.getElementById('text-box-opacity').value,
+                bg_color_filter: document.getElementById('bg-darkness').value
             };
             
             modal.classList.add('active');

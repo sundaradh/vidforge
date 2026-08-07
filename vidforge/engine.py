@@ -71,8 +71,8 @@ class RenderingEngine:
                     method="caption",
                     size=(cfg.text_max_width, None),
                     align="center",
-                    stroke_color="black",
-                    stroke_width=2,
+                    stroke_color=cfg.stroke_color,
+                    stroke_width=cfg.stroke_width,
                 )
             except Exception as exc:
                 raise RenderError(
