@@ -163,13 +163,35 @@
         </section>
 
         <section class="action-section">
-            <div class="generate-section">
-                <input type="file" id="bulk-upload-input" accept=".json" multiple class="hidden">
-                <button class="btn-secondary" id="bulk-generate-btn" title="Upload multiple JSON files for bulk creation">
-                    <i class="ph ph-files"></i> Bulk Generate
-                </button>
+            <div class="generate-tabs">
+                <button class="gen-tab active" id="tab-single"><i class="ph ph-video-camera"></i> Single Video</button>
+                <button class="gen-tab" id="tab-bulk"><i class="ph ph-files"></i> Bulk Videos</button>
+            </div>
+
+            <!-- Single Generate -->
+            <div class="gen-panel" id="panel-single">
                 <button class="btn-primary" id="generate-btn">
                     Generate Viral Video <i class="ph ph-rocket-launch"></i>
+                </button>
+            </div>
+
+            <!-- Bulk Generate -->
+            <div class="gen-panel hidden" id="panel-bulk">
+                <div class="bulk-drop-zone" id="bulk-drop-zone">
+                    <input type="file" id="bulk-upload-input" accept=".json" multiple class="hidden">
+                    <i class="ph ph-cloud-arrow-up bulk-icon"></i>
+                    <p class="bulk-title">Drag & Drop JSON scripts here</p>
+                    <p class="bulk-subtitle">or <a href="#" id="bulk-browse-link">browse files</a> — each .json file = 1 video</p>
+                </div>
+                <div class="bulk-file-list hidden" id="bulk-file-list">
+                    <div class="bulk-list-header">
+                        <span id="bulk-file-count">0 files ready</span>
+                        <button class="btn-sm btn-secondary" id="bulk-clear-btn"><i class="ph ph-trash"></i> Clear</button>
+                    </div>
+                    <ul id="bulk-files-ul"></ul>
+                </div>
+                <button class="btn-primary hidden" id="bulk-generate-btn">
+                    Generate All Videos <i class="ph ph-rocket-launch"></i>
                 </button>
             </div>
         </section>

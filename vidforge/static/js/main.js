@@ -381,18 +381,117 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Handle Bulk Generation
-    const bulkBtn = document.getElementById('bulk-generate-btn');
+    // ==========================================
+    // Tab Switching: Single / Bulk
+    // ==========================================
+    const tabSingle = document.getElementById('tab-single');
+    const tabBulk = document.getElementById('tab-bulk');
+    const panelSingle = document.getElementById('panel-single');
+    const panelBulk = document.getElementById('panel-bulk');
+
+    if (tabSingle && tabBulk) {
+        tabSingle.addEventListener('click', () => {
+            tabSingle.classList.add('active');
+            tabBulk.classList.remove('active');
+            panelSingle.classList.remove('hidden');
+            panelBulk.classList.add('hidden');
+        });
+        tabBulk.addEventListener('click', () => {
+            tabBulk.classList.add('active');
+            tabSingle.classList.remove('active');
+            panelBulk.classList.remove('hidden');
+            panelSingle.classList.add('hidden');
+        });
+    }
+
+    // ==========================================
+    // Bulk Generation: Drag & Drop + File List
+    // ==========================================
+    const bulkDropZone = document.getElementById('bulk-drop-zone');
     const bulkInput = document.getElementById('bulk-upload-input');
+    const bulkBrowseLink = document.getElementById('bulk-browse-link');
+    const bulkFileList = document.getElementById('bulk-file-list');
+    const bulkFilesUl = document.getElementById('bulk-files-ul');
+    const bulkFileCount = document.getElementById('bulk-file-count');
+    const bulkClearBtn = document.getElementById('bulk-clear-btn');
+    const bulkGenerateBtn = document.getElementById('bulk-generate-btn');
     
-    if (bulkBtn && bulkInput) {
-        bulkBtn.addEventListener('click', () => {
+    let bulkScripts = []; // { name, data }
+
+    function updateBulkUI() {
+        if (bulkScripts.length > 0) {
+            bulkFileList.classList.remove('hidden');
+            bulkGenerateBtn.classList.remove('hidden');
+            bulkFileCount.textContent = `${bulkScripts.length} file${bulkScripts.length > 1 ? 's' : ''} ready`;
+            bulkFilesUl.innerHTML = '';
+            bulkScripts.forEach((s, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="ph ph-file-text"></i> <span>${s.name}</span>`;
+                bulkFilesUl.appendChild(li);
+            });
+        } else {
+            bulkFileList.classList.add('hidden');
+            bulkGenerateBtn.classList.add('hidden');
+        }
+    }
+
+    async function addBulkFiles(filesList) {
+        for (const file of filesList) {
+            if (!file.name.endsWith('.json')) {
+                alert(`Skipped "${file.name}" — only .json files are supported.`);
+                continue;
+            }
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+                bulkScripts.push({ name: file.name, data });
+            } catch (err) {
+                alert(`Invalid JSON in "${file.name}": ${err.message}`);
+            }
+        }
+        updateBulkUI();
+    }
+
+    if (bulkDropZone) {
+        // Browse link click
+        bulkBrowseLink.addEventListener('click', (e) => {
+            e.preventDefault();
             bulkInput.click();
         });
         
-        bulkInput.addEventListener('change', async (e) => {
-            const files = Array.from(e.target.files);
-            if (files.length === 0) return;
+        // Also click the whole drop zone
+        bulkDropZone.addEventListener('click', () => bulkInput.click());
+
+        bulkInput.addEventListener('change', (e) => {
+            addBulkFiles(Array.from(e.target.files));
+            bulkInput.value = '';
+        });
+
+        // Drag & Drop
+        bulkDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            bulkDropZone.classList.add('drag-over');
+        });
+        bulkDropZone.addEventListener('dragleave', () => {
+            bulkDropZone.classList.remove('drag-over');
+        });
+        bulkDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            bulkDropZone.classList.remove('drag-over');
+            addBulkFiles(Array.from(e.dataTransfer.files));
+        });
+    }
+
+    if (bulkClearBtn) {
+        bulkClearBtn.addEventListener('click', () => {
+            bulkScripts = [];
+            updateBulkUI();
+        });
+    }
+
+    if (bulkGenerateBtn) {
+        bulkGenerateBtn.addEventListener('click', async () => {
+            if (bulkScripts.length === 0) return;
             
             const pexelsKey = document.getElementById('pexels-key').value;
             const config = {
@@ -407,29 +506,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 bg_music_volume: document.getElementById('bg-volume').value
             };
             
-            // Read all files
-            const scripts = [];
-            for (let file of files) {
-                const text = await file.text();
-                try {
-                    scripts.push(JSON.parse(text));
-                } catch(err) {
-                    alert(`Invalid JSON in file: ${file.name}`);
-                    return;
-                }
-            }
-            
             modal.classList.add('active');
             viewProcessing.classList.remove('hidden');
             viewSuccess.classList.add('hidden');
             viewError.classList.add('hidden');
-            document.getElementById('status-text').textContent = `Starting bulk generation of ${scripts.length} videos...`;
+            document.getElementById('status-text').textContent = `Starting bulk generation of ${bulkScripts.length} videos...`;
             
             try {
                 const response = await fetch('/api/generate_bulk', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...config, scripts: scripts })
+                    body: JSON.stringify({ ...config, scripts: bulkScripts.map(s => s.data) })
                 });
 
                 const data = await response.json();
@@ -439,9 +526,6 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 showError(err.message);
             }
-            
-            // reset input
-            bulkInput.value = '';
         });
     }
 
