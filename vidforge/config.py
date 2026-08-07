@@ -103,9 +103,9 @@ class VidForgeConfig:
 
     # Text Styling
     font_path: Optional[str] = field(default_factory=_find_font)
-    font_size: int = 75
+    font_size: int = 80
     font_color: str = "white"
-    text_box_opacity: float = 0.5
+    text_box_opacity: float = 0.6
     text_position_y: int = 1600
     text_max_width: int = 950
 
@@ -113,6 +113,10 @@ class VidForgeConfig:
     tts_voice: str = "en-US-ChristopherNeural"
     tts_rate: str = "+15%"
     tts_pitch: str = "+0Hz"
+
+    # Background Music
+    bg_music_path: Optional[str] = None
+    bg_music_volume: float = 0.1
 
     # Pexels Settings
     media_type: str = "video"  # "video" or "image"
@@ -129,7 +133,7 @@ class VidForgeConfig:
     cleanup_temp: bool = True
 
     # Rendering
-    bg_color_filter: float = 0.6  # Darkening factor for cinematic look
+    bg_color_filter: float = 0.55  # Slightly darker for cinematic look
 
     def __post_init__(self):
         """Validate configuration after initialization."""

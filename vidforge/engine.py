@@ -12,10 +12,12 @@ from moviepy.editor import (
     AudioFileClip,
     TextClip,
     CompositeVideoClip,
+    CompositeAudioClip,
     concatenate_videoclips,
     ImageClip,
 )
 import moviepy.video.fx.all as vfx
+import moviepy.audio.fx.all as afx
 from moviepy.config import change_settings
 
 from .config import VidForgeConfig
@@ -69,6 +71,8 @@ class RenderingEngine:
                     method="caption",
                     size=(cfg.text_max_width, None),
                     align="center",
+                    stroke_color="black",
+                    stroke_width=2,
                 )
             except Exception as exc:
                 raise RenderError(
@@ -87,6 +91,10 @@ class RenderingEngine:
             y_pos = cfg.target_size[1] - t_clip.h - bottom_padding
             t_clip = t_clip.set_position(("center", y_pos))
             t_clip = t_clip.set_start(sub["start"]).set_end(sub["end"])
+            
+            # Word Pop Animation (Scale down rapidly when it appears)
+            t_clip = t_clip.resize(lambda t: max(1.0, 1.15 - 1.5 * t))
+            
             txt_clips.append(t_clip)
 
         return txt_clips
@@ -138,6 +146,13 @@ class RenderingEngine:
                     clip = ImageClip(v_file).set_duration(scene_duration)
                     clips_to_close.append(clip)
                     clip = self.resize_and_crop(clip)
+                    
+                    # Ken Burns Effect (Slow Cinematic Zoom)
+                    clip = clip.resize(lambda t: 1.0 + (0.05 * (t / scene_duration)))
+                    
+                    # Re-center crop after resize to prevent bleeding outside bounds
+                    target_w, target_h = self.target_size
+                    clip = clip.crop(x_center=clip.w/2, y_center=clip.h/2, width=target_w, height=target_h)
                 else:
                     clip = VideoFileClip(v_file)
                     clips_to_close.append(clip)
@@ -151,14 +166,38 @@ class RenderingEngine:
                 clip = clip.fx(vfx.colorx, self.config.bg_color_filter)
                 processed_bgs.append(clip.without_audio())
 
-            base_video = concatenate_videoclips(processed_bgs, method="compose")
+            # Smooth crossfade transitions between scenes
+            if len(processed_bgs) > 1:
+                transition_duration = min(0.5, scene_duration * 0.1)
+                for i in range(1, len(processed_bgs)):
+                    processed_bgs[i] = processed_bgs[i].crossfadein(transition_duration)
+                base_video = concatenate_videoclips(processed_bgs, method="compose", padding=-transition_duration)
+            else:
+                base_video = concatenate_videoclips(processed_bgs, method="compose")
 
             # --- Text layer ---
             text_clips = self.build_text_clips(parsed_subs)
 
             # --- Final composite ---
             final_video = CompositeVideoClip([base_video] + text_clips)
-            final_video = final_video.set_audio(voice_audio)
+
+            # Cinematic fade-in and fade-out
+            final_video = final_video.fadein(0.5).fadeout(0.8)
+            
+            # --- Mix Background Music ---
+            final_audio = voice_audio
+            if self.config.bg_music_path and os.path.exists(self.config.bg_music_path):
+                logger.info("Mixing background music: %s", self.config.bg_music_path)
+                bgm = AudioFileClip(self.config.bg_music_path)
+                clips_to_close.append(bgm)
+                
+                # Loop BGM to match voice duration, then lower volume
+                bgm = afx.audio_loop(bgm, duration=voice_audio.duration)
+                bgm = bgm.volumex(self.config.bg_music_volume)
+                
+                final_audio = CompositeAudioClip([bgm, voice_audio])
+                
+            final_video = final_video.set_audio(final_audio)
 
             logger.info("Exporting video to %s...", output_filename)
             final_video.write_videofile(
@@ -166,12 +205,15 @@ class RenderingEngine:
                 codec=self.config.video_codec,
                 audio_codec=self.config.audio_codec,
                 fps=self.config.fps,
+                bitrate="8000k",
+                preset="slow",
+                ffmpeg_params=["-crf", "18"],
                 temp_audiofile=os.path.join(
                     os.path.dirname(os.path.abspath(output_filename)),
                     "temp-audio.m4a",
                 ),
                 remove_temp=True,
-                logger=None,  # Silence moviepy's progress bar; we have our own logging
+                logger=None,
             )
 
             if not os.path.exists(output_filename):

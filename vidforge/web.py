@@ -90,6 +90,8 @@ def generate():
     if data.get('media_type'): config_opts['media_type'] = data.get('media_type')
     if data.get('tts_rate'): config_opts['tts_rate'] = data.get('tts_rate')
     if data.get('tts_pitch'): config_opts['tts_pitch'] = data.get('tts_pitch')
+    if data.get('bg_music_path'): config_opts['bg_music_path'] = data.get('bg_music_path')
+    if data.get('bg_music_volume'): config_opts['bg_music_volume'] = float(data.get('bg_music_volume'))
     
     job_id = str(uuid.uuid4())
     jobs[job_id] = {"status": "processing"}
@@ -99,6 +101,63 @@ def generate():
     thread.start()
     
     return jsonify({"job_id": job_id, "status": "processing"})
+
+def generate_bulk_task(job_id, scripts, pexels_key, config_opts):
+    results = []
+    total = len(scripts)
+    for idx, script_data in enumerate(scripts):
+        jobs[job_id] = {"status": f"processing {idx+1}/{total}", "progress": f"{idx+1}/{total}"}
+        try:
+            sub_id = f"{job_id}_{idx}"
+            script_path = os.path.join(app.config['SCRIPTS_FOLDER'], f"script_{sub_id}.json")
+            with open(script_path, 'w') as f:
+                json.dump(script_data, f)
+            
+            output_filename = f"video_{sub_id}.mp4"
+            output_path = os.path.join(app.config['UPLOAD_FOLDER'], output_filename)
+            
+            config = VidForgeConfig(pexels_api_key=pexels_key, **config_opts)
+            factory = VideoFactory(config=config)
+            factory.create_video(script_json_path=script_path, output_filename=output_path)
+            
+            results.append({"status": "success", "video_url": f"/videos/{output_filename}"})
+        except Exception as e:
+            results.append({"status": "failed", "error": str(e)})
+            
+    jobs[job_id] = {"status": "completed_bulk", "results": results}
+
+@app.route('/api/generate_bulk', methods=['POST'])
+def generate_bulk():
+    data = request.json
+    scripts = data.get('scripts')
+    pexels_key = data.get('pexels_key')
+    
+    if not scripts or not isinstance(scripts, list):
+        return jsonify({"error": "An array of scripts is required"}), 400
+        
+    if not pexels_key and not os.environ.get('PEXELS_API_KEY'):
+        return jsonify({"error": "Pexels API Key is required"}), 400
+    if not pexels_key:
+        pexels_key = os.environ.get('PEXELS_API_KEY')
+        
+    config_opts = {}
+    if data.get('tts_voice'): config_opts['tts_voice'] = data.get('tts_voice')
+    if data.get('font_color'): config_opts['font_color'] = data.get('font_color')
+    if data.get('fps'): config_opts['fps'] = int(data.get('fps'))
+    if data.get('media_type'): config_opts['media_type'] = data.get('media_type')
+    if data.get('tts_rate'): config_opts['tts_rate'] = data.get('tts_rate')
+    if data.get('tts_pitch'): config_opts['tts_pitch'] = data.get('tts_pitch')
+    if data.get('bg_music_path'): config_opts['bg_music_path'] = data.get('bg_music_path')
+    if data.get('bg_music_volume'): config_opts['bg_music_volume'] = float(data.get('bg_music_volume'))
+    
+    job_id = str(uuid.uuid4())
+    jobs[job_id] = {"status": "queued"}
+    
+    thread = threading.Thread(target=generate_bulk_task, args=(job_id, scripts, pexels_key, config_opts))
+    thread.daemon = True
+    thread.start()
+    
+    return jsonify({"job_id": job_id, "status": "queued"})
 
 @app.route('/api/status/<job_id>')
 def status(job_id):

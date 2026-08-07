@@ -93,7 +93,7 @@ class MediaScraper:
 
     @staticmethod
     def _pick_best_file(media: Dict[str, Any], is_image: bool) -> Optional[str]:
-        """Pick the highest-quality file URL from a Pexels video or photo object."""
+        """Pick the best-quality, most portrait-friendly file URL from a Pexels media object."""
         if is_image:
             src = media.get("src", {})
             return src.get("large2x") or src.get("large") or src.get("original")
@@ -102,10 +102,20 @@ class MediaScraper:
         if not files:
             return None
 
-        # Prefer HD files with decent width, sorted by resolution descending
+        # Prefer HD files with decent width
         hd_files = [f for f in files if f.get("quality") == "hd" and f.get("width", 0) >= 720]
         pool = hd_files or files
-        best = max(pool, key=lambda f: f.get("width", 0) * f.get("height", 0))
+        
+        # Score each file: prefer portrait orientation (height > width) AND high resolution
+        def score(f):
+            w = f.get("width", 0)
+            h = f.get("height", 0)
+            resolution_score = w * h
+            # Heavily reward portrait videos (2x bonus) since output is 1080x1920 vertical
+            orientation_bonus = 2.0 if h > w else 1.0
+            return resolution_score * orientation_bonus
+        
+        best = max(pool, key=score)
         return best.get("link")
 
     def fetch_video(self, query: str, output_path: str) -> str:
@@ -143,7 +153,7 @@ class MediaScraper:
         random.shuffle(videos)
         last_error: Optional[Exception] = None
 
-        for video in videos[:5]:
+        for video in videos:
             video_url = self._pick_best_file(video, is_image=(self.config.media_type == "image"))
             if not video_url:
                 continue

@@ -565,6 +565,22 @@ textarea.scene-input {
     animation: fadeSlideUp 0.8s var(--transition-smooth) 0.4s both;
 }
 
+.generate-section {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.generate-section .btn-primary {
+    flex: 2;
+}
+
+.generate-section .btn-secondary {
+    flex: 1;
+    padding: 1.25rem 2rem;
+    justify-content: center;
+}
+
 /* Modal */
 .modal-overlay {
     position: fixed;

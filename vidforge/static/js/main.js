@@ -316,57 +316,111 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Configuration
-        const ttsVoice = document.getElementById('tts-voice').value;
-        const fontColor = document.getElementById('font-color').value;
-        const fps = document.getElementById('fps').value;
-        const mediaType = document.getElementById('media-type').value;
-        const ttsRate = document.getElementById('tts-rate').value;
-        const ttsPitch = document.getElementById('tts-pitch').value;
+        const config = {
+            pexels_key: pexelsKey,
+            tts_voice: document.getElementById('tts-voice').value,
+            font_color: document.getElementById('font-color').value,
+            fps: document.getElementById('fps').value,
+            media_type: document.getElementById('media-type').value,
+            tts_rate: document.getElementById('tts-rate').value,
+            tts_pitch: document.getElementById('tts-pitch').value,
+            bg_music_path: document.getElementById('bg-music').value,
+            bg_music_volume: document.getElementById('bg-volume').value
+        };
 
         // Show Modal Processing
         modal.classList.add('active');
         viewProcessing.classList.remove('hidden');
         viewSuccess.classList.add('hidden');
         viewError.classList.add('hidden');
+        document.getElementById('status-text').textContent = 'Fetching assets and rendering frames.';
 
         try {
             const response = await fetch('/api/generate', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    pexels_key: pexelsKey,
-                    script: scriptData,
-                    tts_voice: ttsVoice,
-                    font_color: fontColor,
-                    fps: fps,
-                    media_type: mediaType,
-                    tts_rate: ttsRate,
-                    tts_pitch: ttsPitch
-                })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...config, script: scriptData })
             });
 
             const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Server error occurred');
 
-            if (!response.ok) {
-                throw new Error(data.error || 'Server error occurred');
-            }
-
-            const jobId = data.job_id;
-            pollStatus(jobId);
-
+            pollStatus(data.job_id);
         } catch (e) {
             showError(e.message);
         }
     });
+
+    // Handle Bulk Generation
+    const bulkBtn = document.getElementById('bulk-generate-btn');
+    const bulkInput = document.getElementById('bulk-upload-input');
+    
+    if (bulkBtn && bulkInput) {
+        bulkBtn.addEventListener('click', () => {
+            bulkInput.click();
+        });
+        
+        bulkInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+            
+            const pexelsKey = document.getElementById('pexels-key').value;
+            const config = {
+                pexels_key: pexelsKey,
+                tts_voice: document.getElementById('tts-voice').value,
+                font_color: document.getElementById('font-color').value,
+                fps: document.getElementById('fps').value,
+                media_type: document.getElementById('media-type').value,
+                tts_rate: document.getElementById('tts-rate').value,
+                tts_pitch: document.getElementById('tts-pitch').value,
+                bg_music_path: document.getElementById('bg-music').value,
+                bg_music_volume: document.getElementById('bg-volume').value
+            };
+            
+            // Read all files
+            const scripts = [];
+            for (let file of files) {
+                const text = await file.text();
+                try {
+                    scripts.push(JSON.parse(text));
+                } catch(err) {
+                    alert(`Invalid JSON in file: ${file.name}`);
+                    return;
+                }
+            }
+            
+            modal.classList.add('active');
+            viewProcessing.classList.remove('hidden');
+            viewSuccess.classList.add('hidden');
+            viewError.classList.add('hidden');
+            document.getElementById('status-text').textContent = `Starting bulk generation of ${scripts.length} videos...`;
+            
+            try {
+                const response = await fetch('/api/generate_bulk', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...config, scripts: scripts })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Server error occurred');
+
+                pollStatus(data.job_id);
+            } catch (err) {
+                showError(err.message);
+            }
+            
+            // reset input
+            bulkInput.value = '';
+        });
+    }
 
     // Close Modal
     closeModalBtn.addEventListener('click', () => {
         modal.classList.remove('active');
         // Stop video if playing
         const video = document.getElementById('result-video');
-        video.pause();
+        if(video) video.pause();
     });
 
     // Status Polling
@@ -377,9 +431,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (data.status === 'completed') {
                 showSuccess(data.video_url);
+            } else if (data.status === 'completed_bulk') {
+                showSuccessBulk(data.results);
             } else if (data.status === 'failed') {
                 showError(data.error);
             } else {
+                // Update UI for bulk progress
+                if (data.progress) {
+                    document.getElementById('status-text').textContent = `Rendering video ${data.progress}...`;
+                }
                 // Keep polling every 2 seconds
                 setTimeout(() => pollStatus(jobId), 2000);
             }
@@ -394,10 +454,30 @@ document.addEventListener('DOMContentLoaded', () => {
         viewSuccess.classList.remove('hidden');
 
         const video = document.getElementById('result-video');
-        video.src = videoUrl;
+        if (videoUrl) {
+            video.src = videoUrl;
+            video.style.display = 'block';
+        } else {
+            video.style.display = 'none';
+        }
         
         const downloadBtn = document.getElementById('download-btn');
-        downloadBtn.href = videoUrl;
+        if (downloadBtn && videoUrl) downloadBtn.href = videoUrl;
+    }
+    
+    function showSuccessBulk(results) {
+        viewProcessing.classList.add('hidden');
+        viewError.classList.add('hidden');
+        viewSuccess.classList.remove('hidden');
+        
+        const video = document.getElementById('result-video');
+        video.style.display = 'none';
+        
+        const successMsg = document.querySelector('.success-view p');
+        successMsg.textContent = `Successfully rendered ${results.filter(r => r.status === 'success').length} videos! They are saved in your vidforge_output folder.`;
+        
+        const downloadBtn = document.getElementById('download-btn');
+        if (downloadBtn) downloadBtn.style.display = 'none';
     }
 
     function showError(msg) {
