@@ -3,6 +3,7 @@ import sys
 import json
 import uuid
 import threading
+from werkzeug.utils import secure_filename
 from flask import Flask, render_template, request, jsonify, send_from_directory
 from vidforge import VideoFactory, VidForgeConfig
 
@@ -12,9 +13,11 @@ app = Flask(__name__)
 USER_CWD = os.getcwd()
 app.config['UPLOAD_FOLDER'] = os.path.join(USER_CWD, 'vidforge_output', 'videos')
 app.config['SCRIPTS_FOLDER'] = os.path.join(USER_CWD, 'vidforge_output', 'scripts')
+app.config['MUSIC_FOLDER'] = os.path.join(USER_CWD, 'vidforge_output', 'music')
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 os.makedirs(app.config['SCRIPTS_FOLDER'], exist_ok=True)
+os.makedirs(app.config['MUSIC_FOLDER'], exist_ok=True)
 
 jobs = {}
 
@@ -56,6 +59,26 @@ def index():
 @app.route('/videos/<path:filename>')
 def serve_video(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+@app.route('/api/upload_music', methods=['POST'])
+def upload_music():
+    if 'file' not in request.files:
+        return jsonify({"error": "No file provided"}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "No file selected"}), 400
+    
+    allowed = {'.mp3', '.wav', '.ogg', '.m4a', '.aac'}
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in allowed:
+        return jsonify({"error": f"Unsupported format: {ext}"}), 400
+    
+    filename = secure_filename(f"bgm_{uuid.uuid4().hex[:8]}{ext}")
+    filepath = os.path.join(app.config['MUSIC_FOLDER'], filename)
+    file.save(filepath)
+    
+    return jsonify({"path": filepath, "filename": file.filename})
 
 @app.route('/api/templates')
 def templates():

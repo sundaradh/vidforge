@@ -302,6 +302,36 @@ document.addEventListener('DOMContentLoaded', () => {
     syncJsonToVisual();
 
 
+    // BGM File Upload Handler
+    let uploadedBgMusicPath = '';
+    const bgMusicFileInput = document.getElementById('bg-music-file');
+    const bgMusicName = document.getElementById('bg-music-name');
+    
+    if (bgMusicFileInput) {
+        bgMusicFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) {
+                uploadedBgMusicPath = '';
+                bgMusicName.textContent = 'No file selected';
+                return;
+            }
+            bgMusicName.textContent = 'Uploading...';
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch('/api/upload_music', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload failed');
+                uploadedBgMusicPath = data.path;
+                bgMusicName.textContent = data.filename;
+            } catch (err) {
+                bgMusicName.textContent = 'Upload failed!';
+                uploadedBgMusicPath = '';
+                alert('Failed to upload music: ' + err.message);
+            }
+        });
+    }
+
     // Handle Generation
     generateBtn.addEventListener('click', async () => {
         const pexelsKey = document.getElementById('pexels-key').value;
@@ -324,7 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
             media_type: document.getElementById('media-type').value,
             tts_rate: document.getElementById('tts-rate').value,
             tts_pitch: document.getElementById('tts-pitch').value,
-            bg_music_path: document.getElementById('bg-music').value,
+            bg_music_path: uploadedBgMusicPath,
             bg_music_volume: document.getElementById('bg-volume').value
         };
 
@@ -373,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 media_type: document.getElementById('media-type').value,
                 tts_rate: document.getElementById('tts-rate').value,
                 tts_pitch: document.getElementById('tts-pitch').value,
-                bg_music_path: document.getElementById('bg-music').value,
+                bg_music_path: uploadedBgMusicPath,
                 bg_music_volume: document.getElementById('bg-volume').value
             };
             

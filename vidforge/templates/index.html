@@ -80,8 +80,11 @@
 
                         <div class="config-grid" style="margin-top: 1rem;">
                             <div class="form-group" style="grid-column: span 2;">
-                                <label><i class="ph ph-music-note"></i> Background Music Path (Optional)</label>
-                                <input type="text" id="bg-music" placeholder="Absolute path to a .mp3 or .wav file (e.g. /Users/music/lofi.mp3)">
+                                <label><i class="ph ph-music-note"></i> Background Music (Optional)</label>
+                                <div class="file-upload-row">
+                                    <input type="file" id="bg-music-file" accept=".mp3,.wav,.ogg,.m4a,.aac">
+                                    <span class="file-name" id="bg-music-name">No file selected</span>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label><i class="ph ph-speaker-high"></i> BGM Volume</label>
